@@ -1,11 +1,9 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // Año automático en el footer
+  document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // Asegurar rel="noopener noreferrer" en enlaces externos
   document.querySelectorAll('a[target="_blank"]').forEach((link) => {
     const rel = (link.getAttribute("rel") || "").split(/\s+/).filter(Boolean);
     if (!rel.includes("noopener")) rel.push("noopener");
@@ -13,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     link.setAttribute("rel", rel.join(" "));
   });
 
-  // Elementos del asistente virtual
   const chatMessages = document.getElementById("chatMessages");
   const quickReplies = document.getElementById("quickReplies");
   const chatForm = document.getElementById("chatForm");
@@ -32,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const saved = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
       return {
         maintenance: Boolean(saved.maintenance),
-        step: null, // null | 'reg_name' | 'reg_email' | 'reg_age' | 'reg_phone' | 'reg_reason' | 'edit_value'
+        step: null,
         editField: null,
         tempUser: {},
         currentUser: saved.currentUser || null
@@ -250,7 +247,6 @@ document.addEventListener("DOMContentLoaded", () => {
     addMessage(text, "user");
     const lower = text.toLowerCase();
 
-    // Comandos de administración disponibles siempre
     if (lower === "/admin") {
       const users = getUsers();
       addMessage(
@@ -290,7 +286,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Bloqueo si el modo mantenimiento está activo
     if (state.maintenance) {
       addMessage(
         "El asistente se encuentra temporalmente en mantenimiento. Intenta más tarde o usa /admin para desactivarlo."
@@ -299,7 +294,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Flujos activos de registro o edición
     if (state.step && state.step.startsWith("reg_")) {
       handleRegistrationStep(text);
       return;
@@ -310,7 +304,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Comandos generales
     if (lower === "/start" || lower === "hola" || lower === "iniciar") {
       if (state.currentUser) {
         addMessage(`¡Hola de nuevo, ${state.currentUser.name}! Ya estás registrado.`);
@@ -379,7 +372,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Opciones del menú
     if (lower === "menu" || lower === "menú") {
       showMainMenu();
       return;
@@ -413,7 +405,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Respuesta por defecto si no coincide con un comando
     addMessage(
       "No reconocí ese comando. Escribe /start para comenzar, /ayuda para ver los comandos o selecciona una opción:"
     );
