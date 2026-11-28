@@ -224,7 +224,6 @@ body {
   font-size: 0.95rem;
 }
 
-/* Estilos del Asistente Virtual */
 .chat-wrapper {
   background: var(--bg-card);
   border: 1px solid var(--neon-purple);
@@ -375,3 +374,4 @@ body {
     max-width: 92%;
   }
   }
+  
