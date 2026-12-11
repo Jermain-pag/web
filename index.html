@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jermain González | Portafolio &amp; Asistente Virtual</title>
+  <title>Jermain González | Portafolio &amp; IA @jerpgbot</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -14,12 +14,12 @@
       <a href="#inicio" class="brand">JERMAIN<span>.PG</span></a>
       <nav class="nav-links" aria-label="Navegación principal">
         <a href="#sobre-mi">Sobre mí</a>
-        <a href="#asistente">Asistente Bot</a>
+        <a href="#roles">Free Fire</a>
         <a href="#redes">Redes</a>
       </nav>
-      <a href="#asistente" class="btn btn-sm btn-neon">
-        Probar Asistente
-      </a>
+      <button type="button" id="openBubbleTopBtn" class="btn btn-sm btn-neon">
+        Abrir IA
+      </button>
     </div>
   </header>
 
@@ -28,14 +28,14 @@
       <div class="hero-badge">Caracas, Venezuela • TSU en Análisis y Diseño de Sistemas</div>
       <h1>Jermain <span>González</span></h1>
       <p class="hero-text">
-        Estudiante de Análisis y Diseño de Sistemas, desarrollador web y jugador competitivo de soporte en Free Fire.
-        Interactúa directamente con mi asistente virtual integrado en esta página sin salir del navegador.
+        Estudiante de TSU en Análisis y Diseño de Sistemas, desarrollador web y jugador competitivo de soporte en Free Fire.
+        Toca la burbuja de chat para conversar con mi asistente IA sobre mi perfil, roles de juego y carrera.
       </p>
 
       <div class="hero-actions">
-        <a href="#asistente" class="btn btn-neon">
-          Hablar con el Asistente Virtual
-        </a>
+        <button type="button" id="openBubbleHeroBtn" class="btn btn-neon">
+          Chatear con la IA
+        </button>
         <a href="#redes" class="btn btn-outline">
           Ver redes sociales
         </a>
@@ -48,52 +48,39 @@
         <article class="card">
           <h3>Sistemas &amp; Desarrollo Web</h3>
           <p>
-            Formación en Análisis y Diseño de Sistemas, bases de datos y redes, creando páginas web en HTML5, CSS3 y JavaScript.
+            Formación en TSU en Análisis y Diseño de Sistemas, bases de datos, redes y desarrollo web en HTML5, CSS3 y JavaScript.
           </p>
         </article>
         <article class="card">
           <h3>Free Fire Competitivo</h3>
           <p>
-            Rol de soporte en escuadra competitiva, enfocado en precisión, estrategia y trabajo en equipo.
+            Jugador competitivo en el rol de <strong>Soporte</strong>, apoyando a los <strong>Rushers</strong> con cobertura, utilidad, rotaciones y lectura de partida.
           </p>
         </article>
       </div>
     </section>
 
-    <section id="asistente" class="section container">
-      <h2>Asistente Virtual (@jerpgbot Web)</h2>
-      <p class="section-subtitle">
-        Escribe <code>/start</code> para iniciar el registro de 5 pasos, usa los botones rápidos o prueba comandos como <code>/misdatos</code>, <code>/editar</code>, <code>/admin</code> o <code>/ayuda</code>.
-      </p>
-
-      <div class="chat-wrapper">
-        <div class="chat-header">
-          <div class="chat-bot-info">
-            <span class="status-dot" aria-hidden="true"></span>
-            <div>
-              <strong>@jerpgbot — Asistente Oficial</strong>
-              <small id="botStatusText">En línea • Listo para responder</small>
-            </div>
-          </div>
-          <button type="button" id="resetChatBtn" class="btn btn-sm btn-outline" title="Reiniciar conversación">
-            Reiniciar
-          </button>
-        </div>
-
-        <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
-
-        <div id="quickReplies" class="quick-replies"></div>
-
-        <form id="chatForm" class="chat-input-area" autocomplete="off">
-          <input
-            type="text"
-            id="chatInput"
-            placeholder="Escribe un mensaje o comando (ej. /start)..."
-            aria-label="Escribe un mensaje para el asistente"
-            required
-          />
-          <button type="submit" class="btn btn-sm btn-neon">Enviar</button>
-        </form>
+    <section id="roles" class="section container">
+      <h2>Temas que domina la IA</h2>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Soporte vs. Rusher</h3>
+          <p>
+            Diferencias entre cubrir, curar y controlar ángulos (Soporte) frente a abrir camino y presionar en combate cercano (Rusher).
+          </p>
+        </article>
+        <article class="card">
+          <h3>Free Fire Competitivo</h3>
+          <p>
+            Dinámica de escuadra, comunicación, control de zona, estrategias y rol competitivo de Jermain.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Análisis y Diseño de Sistemas</h3>
+          <p>
+            Qué es la carrera de TSU, modelado de sistemas, bases de datos, lógica, redes y desarrollo de aplicaciones.
+          </p>
+        </article>
       </div>
     </section>
 
@@ -113,6 +100,56 @@
   <footer class="footer container">
     <p>&copy; <span id="year"></span> Jermain González</p>
   </footer>
+
+  <!-- Burbuja flotante y ventana IA -->
+  <div class="ai-widget">
+    <section id="aiChatPanel" class="ai-panel" aria-label="Asistente IA de Jermain González" hidden>
+      <div class="ai-header">
+        <div class="ai-identity">
+          <span class="ai-dot" aria-hidden="true"></span>
+          <div>
+            <strong>@jerpgbot IA</strong>
+            <small>Conocimiento: Jermain • Free Fire • Sistemas</small>
+          </div>
+        </div>
+        <div class="ai-header-actions">
+          <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Limpiar chat" aria-label="Limpiar chat">
+            ↺
+          </button>
+          <button type="button" id="closeAiChatBtn" class="ai-icon-btn" title="Minimizar chat" aria-label="Minimizar chat">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div id="aiMessages" class="ai-messages" aria-live="polite"></div>
+
+      <div id="aiSuggestions" class="ai-suggestions"></div>
+
+      <form id="aiForm" class="ai-form" autocomplete="off">
+        <input
+          type="text"
+          id="aiInput"
+          placeholder="Pregunta sobre mí, soporte, rusher, Free Fire o sistemas..."
+          aria-label="Escribe tu pregunta para la IA"
+          required
+        />
+        <button type="submit" class="btn btn-sm btn-neon">Enviar</button>
+      </form>
+    </section>
+
+    <button
+      type="button"
+      id="aiBubbleBtn"
+      class="ai-bubble"
+      aria-expanded="false"
+      aria-controls="aiChatPanel"
+      aria-label="Abrir asistente IA"
+    >
+      <span class="bubble-badge">IA</span>
+      <span class="bubble-text">Pregúntale a @jerpgbot</span>
+    </button>
+  </div>
 
   <script src="script.js"></script>
 </body>
