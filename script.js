@@ -1,9 +1,11 @@
-  document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
+  // Año automático en el footer
   const yearEl = document.getElementById("year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
+  // Protección básica en enlaces externos
   document.querySelectorAll('a[target="_blank"]').forEach((link) => {
     const rel = (link.getAttribute("rel") || "").split(/\s+/).filter(Boolean);
     if (!rel.includes("noopener")) rel.push("noopener");
@@ -11,436 +13,324 @@
     link.setAttribute("rel", rel.join(" "));
   });
 
-  const chatMessages = document.getElementById("chatMessages");
-  const quickReplies = document.getElementById("quickReplies");
-  const chatForm = document.getElementById("chatForm");
-  const chatInput = document.getElementById("chatInput");
-  const resetChatBtn = document.getElementById("resetChatBtn");
-  const botStatusText = document.getElementById("botStatusText");
-  const statusDot = document.querySelector(".status-dot");
+  // Elementos de la burbuja y chat IA
+  const aiPanel = document.getElementById("aiChatPanel");
+  const aiBubbleBtn = document.getElementById("aiBubbleBtn");
+  const openBubbleTopBtn = document.getElementById("openBubbleTopBtn");
+  const openBubbleHeroBtn = document.getElementById("openBubbleHeroBtn");
+  const closeAiChatBtn = document.getElementById("closeAiChatBtn");
+  const clearAiChatBtn = document.getElementById("clearAiChatBtn");
+  const aiMessages = document.getElementById("aiMessages");
+  const aiSuggestions = document.getElementById("aiSuggestions");
+  const aiForm = document.getElementById("aiForm");
+  const aiInput = document.getElementById("aiInput");
 
-  const STORAGE_KEY = "jerpgbot_web_users";
-  const STATE_KEY = "jerpgbot_web_state";
-
-  let state = loadState();
-
-  function loadState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
-      return {
-        maintenance: Boolean(saved.maintenance),
-        step: null,
-        editField: null,
-        tempUser: {},
-        currentUser: saved.currentUser || null
-      };
-    } catch {
-      return {
-        maintenance: false,
-        step: null,
-        editField: null,
-        tempUser: {},
-        currentUser: null
-      };
+  // Base de conocimiento de Jermain González y dominios temáticos
+  const knowledgeBase = [
+    {
+      id: "quien_es_jermain",
+      keywords: [
+        "jermain",
+        "quien eres",
+        "quién eres",
+        "sobre ti",
+        "sobre el",
+        "sobre él",
+        "perfil",
+        "biografia",
+        "biografía",
+        "de donde eres",
+        "donde vives",
+        "caracas",
+        "venezuela",
+        "presentate",
+        "preséntate"
+      ],
+      answer:
+        "Soy el asistente IA de Jermain González. Jermain vive en Caracas, Venezuela, estudia TSU en Análisis y Diseño de Sistemas, desarrolla páginas web en HTML, CSS y JavaScript, y compite en Free Fire en el rol de Soporte."
+    },
+    {
+      id: "soporte_ff",
+      keywords: [
+        "soporte",
+        "support",
+        "rol soporte",
+        "jugador soporte",
+        "que hace un soporte",
+        "qué hace un soporte",
+        "cobertura",
+        "apoyo"
+      ],
+      answer:
+        "En Free Fire competitivo, el rol de Soporte protege la retaguardia y los flancos de la escuadra, da fuego de cobertura cuando los rushers avanzan, gestiona curaciones/paredes/utilidad, lee las rotaciones y ayuda a mantener la calma y comunicación del equipo."
+    },
+    {
+      id: "rusher_ff",
+      keywords: [
+        "rusher",
+        "rushear",
+        "rush",
+        "entrada",
+        "entry",
+        "asalto",
+        "corta distancia",
+        "que es un rusher",
+        "qué es un rusher"
+      ],
+      answer:
+        "En Free Fire, el Rusher es el jugador de vanguardia o asalto especializado en combate cercano y presión directa. Su función es abrir espacio, tomar ángulos agresivos y generar knockdowns apoyado por la cobertura, la información y el respaldo del Soporte."
+    },
+    {
+      id: "comparacion_roles",
+      keywords: [
+        "diferencia entre soporte y rusher",
+        "soporte y rusher",
+        "rusher y soporte",
+        "comparar roles",
+        "roles en free fire"
+      ],
+      answer:
+        "La diferencia clave en Free Fire está en el tempo y la posición:\n• Rusher: va al frente, presiona en corta distancia y busca abrir la jugada.\n• Soporte: cubre flancos, respalda el avance, administra recursos/utilidad y ordena la rotación de la escuadra."
+    },
+    {
+      id: "free_fire",
+      keywords: [
+        "free fire",
+        "ff",
+        "competitivo",
+        "escuadra",
+        "torneo",
+        "rotacion",
+        "rotación",
+        "sensibilidad",
+        "franco",
+        "francotirador",
+        "sniper",
+        "juego"
+      ],
+      answer:
+        "Free Fire es un battle royale donde el juego competitivo depende mucho más que de pegar tiros: exige lectura de zona, rotaciones limpias, comunicación constante y roles bien definidos (como Rusher y Soporte). Jermain juega como Soporte y practica precisión y estrategia de equipo."
+    },
+    {
+      id: "analisis_sistemas",
+      keywords: [
+        "analisis",
+        "análisis",
+        "sistemas",
+        "tsu",
+        "carrera",
+        "estudia",
+        "estudiando",
+        "universidad",
+        "programacion",
+        "programación",
+        "base de datos",
+        "sql",
+        "redes",
+        "osi"
+      ],
+      answer:
+        "La carrera de TSU en Análisis y Diseño de Sistemas forma profesionales capaces de analizar necesidades, diseñar soluciones de software, modelar bases de datos, comprender redes y construir sistemas organizados. Jermain combina esta formación con desarrollo web (HTML, CSS y JS) y Python."
+    },
+    {
+      id: "desarrollo_web",
+      keywords: [
+        "pagina",
+        "página",
+        "web",
+        "html",
+        "css",
+        "javascript",
+        "js",
+        "codigo",
+        "código",
+        "portafolio",
+        "github"
+      ],
+      answer:
+        "Esta página está construida con HTML5, CSS3 y JavaScript bajo una estética oscura con acentos morado neón. La estructura separa el marcado, los estilos y la lógica interactiva del asistente."
+    },
+    {
+      id: "redes_sociales",
+      keywords: [
+        "redes",
+        "instagram",
+        "tiktok",
+        "tik tok",
+        "contacto",
+        "seguir",
+        "social"
+      ],
+      answer:
+        "Puedes encontrar a Jermain en Instagram como @jermaxn.dg y en TikTok como @jermain.gonzalez (también tienes los accesos directos en la sección Redes Sociales de la página)."
+    },
+    {
+      id: "saludo",
+      keywords: [
+        "hola",
+        "buenas",
+        "hey",
+        "que tal",
+        "qué tal",
+        "saludos",
+        "inicio",
+        "empezar"
+      ],
+      answer:
+        "¡Hola! Soy la IA de Jermain González. Puedo contarte sobre él, qué es el rol de Soporte o Rusher en Free Fire, cómo funciona el juego competitivo o en qué consiste la carrera de TSU en Análisis y Diseño de Sistemas."
+    },
+    {
+      id: "ayuda",
+      keywords: [
+        "ayuda",
+        "que sabes",
+        "qué sabes",
+        "temas",
+        "preguntas",
+        "comandos"
+      ],
+      answer:
+        "Puedes preguntarme de forma natural sobre:\n• Quién es Jermain y su perfil\n• Qué es el rol de Soporte y qué es un Rusher en Free Fire\n• Estrategia y competitivo en Free Fire\n• Qué es la carrera de TSU en Análisis y Diseño de Sistemas\n• Redes sociales (Instagram y TikTok)"
     }
+  ];
+
+  function normalizeText(text) {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
-  function saveState() {
-    localStorage.setItem(
-      STATE_KEY,
-      JSON.stringify({
-        maintenance: state.maintenance,
-        currentUser: state.currentUser
-      })
-    );
-  }
-
-  function getUsers() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    } catch {
-      return [];
+  function generateAiReply(rawInput) {
+    const clean = normalizeText(rawInput);
+    if (!clean) {
+      return "Escribe una pregunta sobre Jermain, Free Fire, Soporte, Rusher o Análisis y Diseño de Sistemas.";
     }
-  }
 
-  function saveUser(userObj) {
-    const users = getUsers();
-    const index = users.findIndex((u) => u.email.toLowerCase() === userObj.email.toLowerCase());
-    if (index >= 0) {
-      users[index] = userObj;
-    } else {
-      users.push(userObj);
+    // Caso especial combinado
+    if (clean.includes("soporte") && clean.includes("rusher")) {
+      return knowledgeBase.find((item) => item.id === "comparacion_roles").answer;
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
-    state.currentUser = userObj;
-    saveState();
-  }
 
-  function updateStatusUI() {
-    if (!botStatusText || !statusDot) return;
-    if (state.maintenance) {
-      botStatusText.textContent = "Modo mantenimiento activo";
-      statusDot.classList.add("maintenance");
-    } else {
-      botStatusText.textContent = "En línea • Listo para responder";
-      statusDot.classList.remove("maintenance");
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const topic of knowledgeBase) {
+      let score = 0;
+      for (const kw of topic.keywords) {
+        const normKw = normalizeText(kw);
+        if (!normKw) continue;
+        if (clean === normKw) {
+          score += 10;
+        } else if (clean.includes(normKw)) {
+          score += normKw.includes(" ") ? 6 : 3;
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = topic;
+      }
     }
+
+    if (bestMatch && bestScore > 0) {
+      return bestMatch.answer;
+    }
+
+    return "Puedo responderte con precisión sobre Jermain González, qué es un Soporte o un Rusher en Free Fire, el entorno competitivo del juego o qué abarca la carrera de TSU en Análisis y Diseño de Sistemas. ¿Sobre cuál de esos temas quieres saber?";
   }
 
-  function addMessage(text, sender = "bot") {
-    const div = document.createElement("div");
-    div.className = `msg ${sender === "user" ? "msg-user" : "msg-bot"}`;
-    div.textContent = text;
-    chatMessages.appendChild(div);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+  function appendMessage(text, sender = "bot") {
+    const bubble = document.createElement("div");
+    bubble.className = `ai-msg ${sender === "user" ? "ai-msg-user" : "ai-msg-bot"}`;
+    bubble.textContent = text;
+    aiMessages.appendChild(bubble);
+    aiMessages.scrollTop = aiMessages.scrollHeight;
   }
 
-  function setQuickButtons(options) {
-    quickReplies.innerHTML = "";
-    options.forEach((opt) => {
+  function renderSuggestions() {
+    const chips = [
+      "¿Quién es Jermain?",
+      "¿Qué es Soporte?",
+      "¿Qué es Rusher?",
+      "Free Fire competitivo",
+      "Análisis y Diseño de Sistemas"
+    ];
+    aiSuggestions.innerHTML = "";
+    chips.forEach((label) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "chip-btn";
-      btn.textContent = opt.label;
+      btn.className = "suggestion-chip";
+      btn.textContent = label;
       btn.addEventListener("click", () => {
-        handleUserMessage(opt.value || opt.label);
+        submitQuestion(label);
       });
-      quickReplies.appendChild(btn);
+      aiSuggestions.appendChild(btn);
     });
   }
 
-  function showMainMenu() {
-    state.step = null;
-    state.editField = null;
-    addMessage(
-      "Menú Principal de Jermain González:\nSelecciona una opción o escribe un comando (/misdatos, /editar, /admin, /ayuda)."
+  function setPanelOpen(open) {
+    if (!aiPanel || !aiBubbleBtn) return;
+    aiPanel.hidden = !open;
+    aiBubbleBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      setTimeout(() => aiInput?.focus(), 60);
+    }
+  }
+
+  function submitQuestion(questionText) {
+    const trimmed = questionText.trim();
+    if (!trimmed) return;
+    setPanelOpen(true);
+    appendMessage(trimmed, "user");
+    const reply = generateAiReply(trimmed);
+    setTimeout(() => {
+      appendMessage(reply, "bot");
+    }, 140);
+  }
+
+  function seedWelcome() {
+    aiMessages.innerHTML = "";
+    appendMessage(
+      "¡Hola! Soy el asistente IA de Jermain González. Pregúntame sobre su perfil, qué es Soporte o Rusher en Free Fire, o qué es TSU en Análisis y Diseño de Sistemas."
     );
-    setQuickButtons([
-      { label: "Sobre Mí", value: "Sobre Mí" },
-      { label: "Free Fire Competitivo", value: "Free Fire Competitivo" },
-      { label: "Metas", value: "Metas" },
-      { label: "Mis Datos (/misdatos)", value: "/misdatos" },
-      { label: "Editar Datos (/editar)", value: "/editar" },
-      { label: "Redes Sociales", value: "Redes Sociales" }
-    ]);
+    renderSuggestions();
   }
 
-  function startRegistration() {
-    state.step = "reg_name";
-    state.tempUser = {};
-    addMessage(
-      "¡Hola! Bienvenido al asistente oficial de Jermain González.\nPara continuar, completemos tu registro rápido (5 pasos).\n\nPaso 1/5: Escribe tu nombre completo:"
-    );
-    setQuickButtons([{ label: "Cancelar", value: "/cancelar" }]);
-  }
+  aiBubbleBtn?.addEventListener("click", () => {
+    setPanelOpen(aiPanel.hidden);
+  });
 
-  function handleRegistrationStep(text) {
-    if (text.toLowerCase() === "/cancelar") {
-      state.step = null;
-      addMessage("Proceso cancelado.");
-      setQuickButtons([{ label: "Iniciar (/start)", value: "/start" }]);
-      return;
-    }
+  openBubbleTopBtn?.addEventListener("click", () => {
+    setPanelOpen(true);
+  });
 
-    if (state.step === "reg_name") {
-      if (text.length < 3) {
-        addMessage("Por favor ingresa un nombre válido (mínimo 3 caracteres).");
-        return;
-      }
-      state.tempUser.name = text;
-      state.step = "reg_email";
-      addMessage("Paso 2/5: Escribe tu correo electrónico:");
-      return;
-    }
+  openBubbleHeroBtn?.addEventListener("click", () => {
+    setPanelOpen(true);
+  });
 
-    if (state.step === "reg_email") {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(text)) {
-        addMessage("Correo no válido. Ejemplo: usuario@correo.com");
-        return;
-      }
-      state.tempUser.email = text;
-      state.step = "reg_age";
-      addMessage("Paso 3/5: Escribe tu edad (en números):");
-      return;
-    }
+  closeAiChatBtn?.addEventListener("click", () => {
+    setPanelOpen(false);
+  });
 
-    if (state.step === "reg_age") {
-      const age = Number(text);
-      if (!Number.isInteger(age) || age < 10 || age > 100) {
-        addMessage("Ingresa una edad válida entre 10 y 100.");
-        return;
-      }
-      state.tempUser.age = age;
-      state.step = "reg_phone";
-      addMessage("Paso 4/5: Escribe tu número de teléfono:");
-      return;
-    }
+  clearAiChatBtn?.addEventListener("click", () => {
+    seedWelcome();
+  });
 
-    if (state.step === "reg_phone") {
-      if (text.length < 7) {
-        addMessage("Ingresa un número de teléfono válido.");
-        return;
-      }
-      state.tempUser.phone = text;
-      state.step = "reg_reason";
-      addMessage("Paso 5/5: ¿Cuál es tu motivo de contacto? (Ej. Proyecto web, Free Fire, Consulta académica)");
-      return;
-    }
-
-    if (state.step === "reg_reason") {
-      state.tempUser.reason = text;
-      state.tempUser.date = new Date().toLocaleString("es-VE");
-      saveUser(state.tempUser);
-      state.step = null;
-
-      addMessage(
-        `Registro completado con éxito:\n• Nombre: ${state.currentUser.name}\n• Correo: ${state.currentUser.email}\n• Edad: ${state.currentUser.age}\n• Teléfono: ${state.currentUser.phone}\n• Motivo: ${state.currentUser.reason}`
-      );
-      showMainMenu();
-    }
-  }
-
-  function handleEditStep(text) {
-    if (text.toLowerCase() === "/cancelar") {
-      state.step = null;
-      state.editField = null;
-      addMessage("Edición cancelada.");
-      showMainMenu();
-      return;
-    }
-
-    if (!state.currentUser) {
-      state.step = null;
-      startRegistration();
-      return;
-    }
-
-    if (state.editField === "age") {
-      const age = Number(text);
-      if (!Number.isInteger(age) || age < 10 || age > 100) {
-        addMessage("Edad inválida. Ingresa un número entre 10 y 100:");
-        return;
-      }
-      state.currentUser.age = age;
-    } else if (state.editField === "email") {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
-        addMessage("Correo inválido. Ingresa un correo válido:");
-        return;
-      }
-      state.currentUser.email = text;
-    } else {
-      state.currentUser[state.editField] = text;
-    }
-
-    saveUser(state.currentUser);
-    state.step = null;
-    state.editField = null;
-    addMessage("Dato actualizado correctamente.");
-    showMainMenu();
-  }
-
-  function handleUserMessage(rawText) {
-    const text = rawText.trim();
-    if (!text) return;
-
-    addMessage(text, "user");
-    const lower = text.toLowerCase();
-
-    if (lower === "/admin") {
-      const users = getUsers();
-      addMessage(
-        `Panel de Administración:\n• Usuarios registrados en este navegador: ${users.length}\n• Modo mantenimiento: ${state.maintenance ? "ACTIVADO" : "DESACTIVADO"}`
-      );
-      setQuickButtons([
-        { label: "Ver lista de usuarios", value: "admin_list" },
-        {
-          label: state.maintenance ? "Desactivar Mantenimiento" : "Activar Mantenimiento",
-          value: "admin_toggle_maint"
-        },
-        { label: "Volver al menú", value: "menu" }
-      ]);
-      return;
-    }
-
-    if (lower === "admin_list") {
-      const users = getUsers();
-      if (users.length === 0) {
-        addMessage("Aún no hay usuarios registrados.");
-      } else {
-        const summary = users
-          .map((u, idx) => `${idx + 1}. ${u.name} (${u.email}) — ${u.reason}`)
-          .join("\n");
-        addMessage(`Usuarios registrados:\n${summary}`);
-      }
-      return;
-    }
-
-    if (lower === "admin_toggle_maint") {
-      state.maintenance = !state.maintenance;
-      saveState();
-      updateStatusUI();
-      addMessage(
-        `Modo mantenimiento ${state.maintenance ? "ACTIVADO" : "DESACTIVADO"}.`
-      );
-      return;
-    }
-
-    if (state.maintenance) {
-      addMessage(
-        "El asistente se encuentra temporalmente en mantenimiento. Intenta más tarde o usa /admin para desactivarlo."
-      );
-      setQuickButtons([{ label: "Panel /admin", value: "/admin" }]);
-      return;
-    }
-
-    if (state.step && state.step.startsWith("reg_")) {
-      handleRegistrationStep(text);
-      return;
-    }
-
-    if (state.step === "edit_value") {
-      handleEditStep(text);
-      return;
-    }
-
-    if (lower === "/start" || lower === "hola" || lower === "iniciar") {
-      if (state.currentUser) {
-        addMessage(`¡Hola de nuevo, ${state.currentUser.name}! Ya estás registrado.`);
-        showMainMenu();
-      } else {
-        startRegistration();
-      }
-      return;
-    }
-
-    if (lower === "/ayuda" || lower === "ayuda") {
-      addMessage(
-        "Comandos disponibles:\n• /start — Iniciar o ver menú principal\n• /misdatos — Ver tu registro actual\n• /editar — Modificar tus datos\n• /admin — Panel de administración y mantenimiento\n• /cancelar — Cancelar acción actual"
-      );
-      return;
-    }
-
-    if (lower === "/misdatos") {
-      if (!state.currentUser) {
-        addMessage("Aún no tienes datos registrados. Vamos a registrarte:");
-        startRegistration();
-      } else {
-        addMessage(
-          `Tus datos registrados:\n• Nombre: ${state.currentUser.name}\n• Correo: ${state.currentUser.email}\n• Edad: ${state.currentUser.age}\n• Teléfono: ${state.currentUser.phone}\n• Motivo: ${state.currentUser.reason}`
-        );
-        setQuickButtons([
-          { label: "Editar datos", value: "/editar" },
-          { label: "Menú principal", value: "menu" }
-        ]);
-      }
-      return;
-    }
-
-    if (lower === "/editar") {
-      if (!state.currentUser) {
-        addMessage("Primero debes registrarte con /start.");
-        startRegistration();
-        return;
-      }
-      addMessage("¿Qué dato deseas editar?");
-      setQuickButtons([
-        { label: "Nombre", value: "edit_name" },
-        { label: "Correo", value: "edit_email" },
-        { label: "Edad", value: "edit_age" },
-        { label: "Teléfono", value: "edit_phone" },
-        { label: "Motivo", value: "edit_reason" }
-      ]);
-      return;
-    }
-
-    if (lower.startsWith("edit_")) {
-      const field = lower.replace("edit_", "");
-      const labels = {
-        name: "nuevo nombre completo",
-        email: "nuevo correo electrónico",
-        age: "nueva edad",
-        phone: "nuevo teléfono",
-        reason: "nuevo motivo de contacto"
-      };
-      if (labels[field]) {
-        state.step = "edit_value";
-        state.editField = field;
-        addMessage(`Escribe tu ${labels[field]}:`);
-        setQuickButtons([{ label: "Cancelar", value: "/cancelar" }]);
-      }
-      return;
-    }
-
-    if (lower === "menu" || lower === "menú") {
-      showMainMenu();
-      return;
-    }
-
-    if (lower === "sobre mí" || lower === "sobre mi") {
-      addMessage(
-        "Soy Jermain González, estudiante de TSU en Análisis y Diseño de Sistemas en Caracas, Venezuela. Desarrollo páginas web en HTML, CSS y JavaScript, y trabajo con bases de datos y Python."
-      );
-      return;
-    }
-
-    if (lower === "free fire competitivo" || lower === "free fire") {
-      addMessage(
-        "Compito en Free Fire en el rol de Soporte junto a mi escuadra, enfocado en precisión, comunicación y estrategia de torneo."
-      );
-      return;
-    }
-
-    if (lower === "metas") {
-      addMessage(
-        "Mis metas principales son graduarme como TSU en Análisis y Diseño de Sistemas, seguir creando soluciones de software y competir al máximo nivel en Free Fire."
-      );
-      return;
-    }
-
-    if (lower === "redes sociales" || lower === "redes") {
-      addMessage(
-        "Mis redes oficiales están en la sección de abajo:\n• Instagram: @jermaxn.dg\n• TikTok: @jermain.gonzalez"
-      );
-      return;
-    }
-
-    addMessage(
-      "No reconocí ese comando. Escribe /start para comenzar, /ayuda para ver los comandos o selecciona una opción:"
-    );
-    setQuickButtons([
-      { label: "/start", value: "/start" },
-      { label: "/ayuda", value: "/ayuda" },
-      { label: "Menú", value: "menu" }
-    ]);
-  }
-
-  chatForm?.addEventListener("submit", (event) => {
+  aiForm?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const value = chatInput.value;
-    chatInput.value = "";
-    handleUserMessage(value);
+    const value = aiInput.value;
+    aiInput.value = "";
+    submitQuestion(value);
   });
 
-  resetChatBtn?.addEventListener("click", () => {
-    chatMessages.innerHTML = "";
-    state.step = null;
-    state.editField = null;
-    initChat();
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && aiPanel && !aiPanel.hidden) {
+      setPanelOpen(false);
+    }
   });
 
-  function initChat() {
-    updateStatusUI();
-    addMessage(
-      "¡Hola! Soy el asistente virtual de Jermain González en la web.\nPresiona /start o escribe un comando para comenzar."
-    );
-    setQuickButtons([
-      { label: "Iniciar (/start)", value: "/start" },
-      { label: "Ayuda (/ayuda)", value: "/ayuda" },
-      { label: "Sobre Mí", value: "Sobre Mí" }
-    ]);
-  }
-
-  initChat();
-});
-      
+  seedWelcome();
+});  
